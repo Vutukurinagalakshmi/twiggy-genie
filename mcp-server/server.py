@@ -1,3 +1,4 @@
+from mcp.server.transport_security import TransportSecuritySettings
 import os
 import sys
 import json
@@ -27,15 +28,16 @@ request_bearer_token: ContextVar[str | None] = ContextVar(
 
 mcp = FastMCP(
     "Twiggy Genie",
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", 8001)),
     stateless_http=True,
     json_response=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=["twiggy-genie-mcp-o7se.onrender.com:*"],
+        allowed_origins=["https://twiggy-genie-mcp-o7se.onrender.com"]
+    )
 )
-
-# Configure the HTTP server for Render.
-mcp.settings.host = "0.0.0.0"
-mcp.settings.port = int(os.environ.get("PORT", 8001))
-mcp.settings.transport_security.enable_dns_rebinding_protection = False
-
 
 class BearerAuthMiddleware:
     """Require Authorization: Bearer <token> on MCP HTTP requests."""

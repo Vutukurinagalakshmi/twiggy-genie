@@ -29,6 +29,13 @@ mcp = FastMCP(
     "Twiggy Genie",
     stateless_http=True,
     json_response=True,
+    settings={
+        "host": "0.0.0.0",
+        "port": int(os.environ.get("PORT", 8001)),
+        "transport_security": {
+            "enable_dns_rebinding_protection": False
+        }
+    }
 )
 
 

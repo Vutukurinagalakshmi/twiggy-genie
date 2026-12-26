@@ -695,7 +695,13 @@ def cancel_order(order_id: str):
 
 
 if __name__ == "__main__":
-    # FastAPI commerce API uses port 8000. MCP runs separately on port 8001.
     mcp_app = mcp.streamable_http_app()
     authenticated_app = BearerAuthMiddleware(mcp_app)
-    uvicorn.run(authenticated_app, host="127.0.0.1", port=8001)
+
+    port = int(os.environ.get("PORT", 8001))
+
+    uvicorn.run(
+        authenticated_app,
+        host="0.0.0.0",
+        port=port
+    )

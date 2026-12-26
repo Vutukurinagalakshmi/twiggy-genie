@@ -7,11 +7,11 @@ An AI-powered conversational food ordering application that allows users to disc
 
 Twiggy Genie is an AI-based food ordering agent designed to simplify the food ordering experience. Users can interact with the agent using natural language instead of manually navigating multiple pages.
 
-For example:
+**Example user request:**
 
-> "Find vegetarian food in Bengaluru under ₹500, without peanuts."
+> Find vegetarian food in Bengaluru under ₹500, without peanuts.
 
-The agent uses MCP tools to retrieve restaurant and menu information, manage carts, and assist with the order lifecycle.
+The AI agent understands the user's request and uses Model Context Protocol (MCP) tools to search restaurants, retrieve menus, manage carts, and assist with the complete order lifecycle.
 
 ## 2. Live Deployment
 
@@ -25,13 +25,13 @@ The agent uses MCP tools to retrieve restaurant and menu information, manage car
 ## 3. Key Features
 
 - **Restaurant Search:** Discover restaurants based on city and preferences.
-- **Menu Browsing:** View restaurant menus and available dishes.
+- **Menu Browsing:** Explore restaurant menus and available dishes.
 - **Smart Cart Management:** Add, view, remove, and clear cart items.
 - **Order Preview:** Review cart items and total price before checkout.
 - **Order Placement:** Place orders after explicit user confirmation.
-- **Order Tracking:** Retrieve order details and status.
+- **Order Tracking:** Retrieve order details and order status.
 - **Order Cancellation:** Cancel eligible placed orders.
-- **AI Conversational Interface:** Interact using natural language.
+- **AI Conversational Interface:** Interact with the food ordering agent using natural language.
 - **Personalized Recommendations:** Consider dietary preferences, allergens, location, and budget.
 - **Safety Validation:** Enforce restrictions through backend validation.
 
@@ -50,15 +50,17 @@ The agent uses MCP tools to retrieve restaurant and menu information, manage car
 
 ## 5. System Architecture
 
-The project consists of three main components:
+Twiggy Genie consists of three major components.
 
 ### A. Genie Web Application
+
 - Provides a conversational chat interface.
 - Displays restaurant and menu information.
-- Shows tool execution status.
+- Shows AI agent tool execution status.
 - Provides a live cart and order management interface.
 
 ### B. Twiggy Commerce API
+
 - Handles restaurant and menu information.
 - Manages user profiles and authentication.
 - Handles cart operations.
@@ -66,9 +68,11 @@ The project consists of three main components:
 - Supports order tracking and cancellation.
 
 ### C. Twiggy MCP Server
+
 - Exposes commerce functionality through MCP tools.
 - Authenticates requests using bearer tokens.
 - Connects the AI agent with backend operations.
+- Enables structured communication between the agent and commerce API.
 
 ## 6. MCP Tools
 
@@ -76,32 +80,54 @@ The MCP server exposes eight tools:
 
 | Tool | Description |
 |---|---|
-| `search_restaurants` | Search restaurants |
+| `search_restaurants` | Search restaurants based on user requirements |
 | `get_menu` | Retrieve restaurant menus |
-| `add_to_cart` | Add dishes to cart |
+| `add_to_cart` | Add dishes to the cart |
 | `view_cart` | View cart contents |
-| `preview_order` | Preview order details |
+| `preview_order` | Preview order details before confirmation |
 | `place_order` | Place a confirmed order |
-| `track_order` | Track an order |
+| `track_order` | Retrieve order details and status |
 | `cancel_order` | Cancel an eligible order |
 
 ### MCP Integration Verification
 
 The deployed MCP server was tested successfully.
 
-- MCP initialization: Successful (HTTP 200)
-- Initialized notification: Successful (HTTP 202)
-- Tool discovery: Successful (HTTP 200)
-- Total tools discovered: 8
+- MCP initialization: Successful (HTTP 200).
+- Initialized notification: Successful (HTTP 202).
+- Tool discovery: Successful (HTTP 200).
+- Total tools discovered: 8.
 - All eight required MCP tools were listed successfully.
 
-## 7. Dataset
+## 7. Application Screenshots
+
+### 7.1 AI Chat Interface
+
+![AI Chat Interface](screenshots/chat.png)
+
+### 7.2 Restaurant Search
+
+![Restaurant Search](screenshots/restaurants.png)
+
+### 7.3 Menu and Cart
+
+![Menu and Cart](screenshots/cart.png)
+
+### 7.4 Order Preview
+
+![Order Preview](screenshots/order-preview.png)
+
+### 7.5 Order Tracking
+
+![Order Tracking](screenshots/order-tracking.png)
+
+## 8. Dataset
 
 The project uses a food ordering dataset containing:
 
-- 120 Restaurants
-- 3,000 Dishes
-- 40 Sample User Intents
+- **120 Restaurants**
+- **3,000 Dishes**
+- **40 Sample User Intents**
 
 Dataset files:
 
@@ -109,7 +135,9 @@ Dataset files:
 - `dishes.json`
 - `intents.json`
 
-## 8. Safety and Validation
+These files are used to provide restaurant information, food menus, and sample conversational intents.
+
+## 9. Safety and Validation
 
 Twiggy Genie implements backend-enforced safety mechanisms:
 
@@ -124,7 +152,7 @@ Twiggy Genie implements backend-enforced safety mechanisms:
 
 The backend remains the final authority for order validation.
 
-## 9. Project Structure
+## 10. Project Structure
 
 ```text
 twiggy-genie/
@@ -158,13 +186,21 @@ twiggy-genie/
 │   └── results.json
 │
 ├── tests/
+│
+├── screenshots/
+│   ├── chat.png
+│   ├── restaurants.png
+│   ├── cart.png
+│   ├── order-preview.png
+│   └── order-tracking.png
+│
 ├── .env.example
 ├── .gitignore
 ├── README.md
 └── ARCHITECTURE.md
 ```
 
-## 10. Installation and Setup
+## 11. Installation and Setup
 
 ### Prerequisites
 
@@ -176,7 +212,7 @@ twiggy-genie/
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/Vutukurinagalakshmi/twiggy-genie.git
 cd twiggy-genie
 ```
 
@@ -192,7 +228,7 @@ Activate it on Windows:
 .venv\Scripts\activate
 ```
 
-Install required dependencies:
+Install the required dependencies:
 
 ```bash
 pip install fastapi uvicorn sqlalchemy "psycopg[binary]" pydantic python-dotenv python-jose[cryptography] "passlib[bcrypt]" "mcp<2" groq requests
@@ -251,41 +287,21 @@ Frontend URL:
 
 `http://localhost:5173`
 
-
-## 7. Application Screenshots
-
-### 1. AI Chat Interface
-![AI Chat Interface](screenshots/chat.png)
-
-### 2. Restaurant Search
-![Restaurant Search](screenshots/restaurants.png)
-
-### 3. Menu and Cart
-![Menu and Cart](screenshots/cart.png)
-
-### 4. Order Preview
-![Order Preview](screenshots/order-preview.png)
-
-### 5. Order Tracking
-![Order Tracking](screenshots/order-tracking.png)
-
-### 6.Order Cancel
-
-## 11. Evaluation
+## 12. Evaluation
 
 The project includes 25 evaluation test cases covering:
 
-- Restaurant search
-- Menu retrieval
-- Cart operations
-- Order preview and confirmation
-- Order tracking and cancellation
-- Allergen and dietary safety
-- Closed restaurant validation
-- Budget and high-value order safety
-- Prompt injection protection
-- Multi-turn conversations
-- Invalid requests
+- Restaurant search.
+- Menu retrieval.
+- Cart operations.
+- Order preview and confirmation.
+- Order tracking and cancellation.
+- Allergen and dietary safety.
+- Closed restaurant validation.
+- Budget and high-value order safety.
+- Prompt injection protection.
+- Multi-turn conversations.
+- Invalid requests.
 
 Run the evaluation:
 
@@ -293,9 +309,9 @@ Run the evaluation:
 python evaluations/run_evaluation.py
 ```
 
-**Evaluation status:** The latest evaluation attempt was inconclusive because of Groq rate limits and backend HTTP errors. The results should not be interpreted as final functional accuracy. A fresh evaluation is required after resolving these issues.
+**Evaluation Status:** The latest evaluation attempt was inconclusive because of Groq rate limits and backend HTTP errors. The results should not be interpreted as final functional accuracy. A fresh evaluation is required after resolving these issues.
 
-## 12. Future Enhancements
+## 13. Future Enhancements
 
 - Improve AI response reliability and rate-limit handling.
 - Add real-time delivery tracking.
@@ -304,7 +320,7 @@ python evaluations/run_evaluation.py
 - Enhance frontend responsiveness.
 - Expand evaluation coverage and automated safety checks.
 
-## 13. Conclusion
+## 14. Conclusion
 
 Twiggy Genie demonstrates how AI agents and the Model Context Protocol can be integrated with a food ordering platform. It combines conversational AI, backend APIs, database operations, and safety validation to provide a natural and structured food ordering experience.
 

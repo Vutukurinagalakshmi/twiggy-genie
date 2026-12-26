@@ -34,11 +34,15 @@ mcp = FastMCP(
     json_response=True,
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
-        allowed_hosts=["twiggy-genie-mcp-o7se.onrender.com:*"],
-        allowed_origins=["https://twiggy-genie-mcp-o7se.onrender.com"]
+        allowed_hosts=[
+            "twiggy-genie-mcp-o7se.onrender.com",
+            "twiggy-genie-mcp-o7se.onrender.com:*"
+        ],
+        allowed_origins=[
+            "https://twiggy-genie-mcp-o7se.onrender.com"
+        ]
     )
 )
-
 class BearerAuthMiddleware:
     """Require Authorization: Bearer <token> on MCP HTTP requests."""
 

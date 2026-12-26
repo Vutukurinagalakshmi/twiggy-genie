@@ -1,5 +1,6 @@
 import os
 import json
+MAX_USER_MESSAGE_CHARS = 4000
 import asyncio
 import traceback
 import re

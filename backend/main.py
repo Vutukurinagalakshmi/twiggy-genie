@@ -1,5 +1,5 @@
-from ai_agent import router as agent_router
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from database import engine
@@ -9,28 +9,47 @@ from orders import router as orders_router
 from tracking import router as tracking_router
 from ai_agent import router as agent_router
 
+
 app = FastAPI(
     title="Twiggy Genie Commerce API",
     description="Food ordering backend API",
     version="1.0.0"
 )
-app.include_router(agent_router)
+
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://twiggy-genie-frontend-2vs3.onrender.com"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Register API routers
 app.include_router(auth_router)
 app.include_router(cart_router)
 app.include_router(orders_router)
 app.include_router(tracking_router)
 app.include_router(agent_router)
 
+
 @app.get("/")
 def home():
     return {"message": "Welcome to Twiggy Genie API"}
 
+
 @app.get("/api/restaurants")
 def get_restaurants(city: str | None = None):
+
     query = """
         SELECT id, name, city, cuisine, rating, is_open, price_band
         FROM restaurants
     """
+
     params = {}
 
     if city:
@@ -43,9 +62,12 @@ def get_restaurants(city: str | None = None):
         result = conn.execute(text(query), params)
         return [dict(row) for row in result.mappings().all()]
 
+
 @app.get("/api/restaurants/{restaurant_id}/menu")
 def get_menu(restaurant_id: str):
+
     with engine.connect() as conn:
+
         restaurant = conn.execute(
             text("""
                 SELECT id, name

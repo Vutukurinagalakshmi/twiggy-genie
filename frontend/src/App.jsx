@@ -1,10 +1,14 @@
-
 import { useState } from "react";
 import {
   Send, ShoppingBag, Utensils, Bot, User, MapPin,
   Plus, ArrowLeft, RefreshCw, PackageCheck, XCircle, Trash2
 } from "lucide-react";
 import "./App.css";
+
+// Local development uses the Vite proxy.
+// Production uses the deployed Render backend URL.
+const API_BASE_URL = "https://twiggy-genie-backend-4bdo.onrender.com";
+const apiUrl = (path) => `${API_BASE_URL}${path}`;
 
 function App() {
   const [message, setMessage] = useState("");
@@ -47,7 +51,7 @@ function App() {
 
   const searchRestaurants = async (city) => {
     const response = await fetch(
-      `/api/restaurants?city=${encodeURIComponent(city)}`
+      apiUrl(`/api/restaurants?city=${encodeURIComponent(city)}`)
     );
 
     if (!response.ok) throw new Error("Restaurant search failed");
@@ -65,7 +69,7 @@ function App() {
       setCartMessage("");
 
       const response = await fetch(
-        `/api/restaurants/${restaurant.id}/menu`
+        apiUrl(`/api/restaurants/${restaurant.id}/menu`)
       );
 
       if (!response.ok) throw new Error("Menu loading failed");
@@ -86,7 +90,7 @@ function App() {
       return;
     }
 
-    const response = await fetch("/api/cart", {
+    const response = await fetch(apiUrl("/api/cart"), {
       headers: {
         Authorization: `Bearer ${token.trim()}`
       }
@@ -112,14 +116,19 @@ function App() {
     try {
       setLoading(true);
       setCartMessage("");
+
       const response = await fetch(
-        `/api/cart/items/${encodeURIComponent(dishId)}`,
+        apiUrl(`/api/cart/items/${encodeURIComponent(dishId)}`),
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token.trim()}` }
+          headers: {
+            Authorization: `Bearer ${token.trim()}`
+          }
         }
       );
+
       const data = await response.json();
+
       if (!response.ok) {
         throw new Error(data.detail || "Unable to remove item");
       }
@@ -148,11 +157,16 @@ function App() {
     try {
       setLoading(true);
       setCartMessage("");
-      const response = await fetch("/api/cart", {
+
+      const response = await fetch(apiUrl("/api/cart"), {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token.trim()}` }
+        headers: {
+          Authorization: `Bearer ${token.trim()}`
+        }
       });
+
       const data = await response.json();
+
       if (!response.ok) {
         throw new Error(data.detail || "Unable to clear cart");
       }
@@ -182,7 +196,7 @@ function App() {
       setOrderPreview(null);
       setConfirmationToken("");
 
-      const response = await fetch("/api/cart/items", {
+      const response = await fetch(apiUrl("/api/cart/items"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -222,7 +236,7 @@ function App() {
       setOrderPreview(null);
       setConfirmationToken("");
 
-      const response = await fetch("/api/orders/preview", {
+      const response = await fetch(apiUrl("/api/orders/preview"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -271,8 +285,7 @@ function App() {
       return;
     }
 
-    // Ask for a final confirmation before sending the order to the backend.
-    // This is separate from the high-value checkbox above ₹2,000.
+    // Final confirmation before sending the order to the backend.
     const userConfirmed = window.confirm(
       `Place your order for ₹${total}?`
     );
@@ -283,7 +296,7 @@ function App() {
       setLoading(true);
       setOrderMessage("");
 
-      const response = await fetch("/api/orders/place", {
+      const response = await fetch(apiUrl("/api/orders/place"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -338,7 +351,7 @@ function App() {
       setOrderMessage("");
 
       const response = await fetch(
-        `/api/orders/${encodeURIComponent(orderId.trim())}`,
+        apiUrl(`/api/orders/${encodeURIComponent(orderId.trim())}`),
         {
           headers: {
             Authorization: `Bearer ${token.trim()}`
@@ -380,7 +393,7 @@ function App() {
       setOrderMessage("");
 
       const response = await fetch(
-        `/api/orders/${encodeURIComponent(orderId.trim())}/cancel`,
+        apiUrl(`/api/orders/${encodeURIComponent(orderId.trim())}/cancel`),
         {
           method: "POST",
           headers: {
@@ -431,7 +444,7 @@ function App() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/agent/chat", {
+      const response = await fetch(apiUrl("/api/agent/chat"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -441,14 +454,16 @@ function App() {
       });
 
       const data = await response.json();
+
       if (!response.ok) {
         throw new Error(data.detail || "AI agent request failed");
       }
 
       const toolCalls = Array.isArray(data.tool_calls) ? data.tool_calls : [];
 
-      // Keep the visual restaurant/menu/cart panels in sync with MCP actions.
+      // Keep restaurant/menu/cart panels in sync with MCP actions.
       let restaurantsFound = restaurants;
+
       for (const call of toolCalls) {
         if (call.status !== "success") continue;
 
@@ -460,10 +475,12 @@ function App() {
           const restaurant = restaurantsFound.find(
             item => String(item.id) === String(call.arguments.restaurant_id)
           );
+
           if (restaurant) {
             const menuResponse = await fetch(
-              `/api/restaurants/${encodeURIComponent(restaurant.id)}/menu`
+              apiUrl(`/api/restaurants/${encodeURIComponent(restaurant.id)}/menu`)
             );
+
             if (menuResponse.ok) {
               const menuData = await menuResponse.json();
               setSelectedRestaurant(menuData.restaurant);
@@ -624,6 +641,7 @@ function App() {
                     ? <Bot size={19} />
                     : <User size={19} />}
                 </div>
+
                 <div className="message-content">
                   <div>{msg.text}</div>
 
@@ -750,6 +768,7 @@ function App() {
                       <strong>{item.dish_name || item.name}</strong>
                       <span>₹{item.price} each</span>
                     </div>
+
                     <div className="cart-item-actions">
                       <span>Qty: {item.quantity}</span>
                       <button
@@ -770,6 +789,7 @@ function App() {
                   <strong>Total</strong>
                   <strong>₹{cartTotal.toFixed(2)}</strong>
                 </div>
+
                 <button
                   type="button"
                   className="clear-cart-button"
@@ -827,8 +847,7 @@ function App() {
                       checked={confirmHighValue}
                       onChange={e => {
                         setConfirmHighValue(e.target.checked);
-                        // The preview token must be regenerated with the
-                        // selected high-value confirmation state.
+                        // Generate a fresh preview after changing confirmation.
                         setConfirmationToken("");
                         setOrderMessage(
                           "High-value confirmation changed. Click Preview Order again to generate a fresh confirmation token."
